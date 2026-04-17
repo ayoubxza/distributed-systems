@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package calculator;
+
+service calculateService {
+  rpc calculate(calculateRequest) returns (calculateResponse) {}
+
+  rpc writeInDb(writeInDbRequest) returns (writeInDbResponse) {}
+}
+message calculateRequest {
+  repeated int32 row = 1;
+  repeated int32 colum = 2;
+}
+
+message calculateResponse {
+   int32 result = 1;
+}
+
+message writeInDbRequest {
+  int32 matrixID = 1;
+  int32 rowIndex = 2;
+  int32 columIndex = 3;
+  int32 value = 4;
+
+}
+
+message writeInDbResponse {
+  string message = 1;
+}

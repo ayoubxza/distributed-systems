@@ -1,0 +1,47 @@
+services:
+  worker:
+    environment:
+      ANZWORKER: 30
+    build:
+      context: ./Worker
+      dockerfile: Dockerfile
+    deploy:
+      replicas: 30
+    depends_on:
+      - database
+
+  controller:
+    environment:
+      ANZWORKER: 30
+    build:
+      context: ./Controller
+      dockerfile: Dockerfile
+    volumes:
+      - ./Controller/Logs.log:/app/Logs.log
+    depends_on:
+      - worker
+      - database
+
+  database:
+    ports:
+        - "5432:5432"
+    image: postgres:17.2-alpine3.21
+    restart: always
+    # set shared memory limit when using docker-compose
+    shm_size: 128mb #fataler fehler eventuell hier
+    volumes:
+      - ./Datenbank/01_crebas.sql:/docker-entrypoint-initdb.d/01_crebas.sql
+    environment:
+      POSTGRES_DB: Verteilte
+      POSTGRES_USER: Systeme
+      POSTGRES_PASSWORD: Antenne123.
+
+  http-server:
+     ports:
+       - "8000:8000"
+     build:
+       context: ./HTTP-Server
+       dockerfile: Dockerfile
+
+  broker:
+    image: rabbitmq:4.0.5-alpine
